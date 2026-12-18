@@ -35,7 +35,7 @@ function getGroqClient() {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey || apiKey === "your_groq_api_key_here") {
     throw new Error(
-      "GROQ_API_KEY is not configured. Add it to server/.env before asking questions."
+      "GROQ_API_KEY is not configured. Add it to server/.env before asking questions.",
     );
   }
   return new Groq({ apiKey });
@@ -90,7 +90,8 @@ app.post("/api/upload", upload.single("file"), async (req, res) => {
     };
     documents.set(id, doc);
     // Return a preview but keep full text server-side for grounding.
-    const preview = text.length > 4000 ? text.slice(0, 4000) + "\n...[truncated]" : text;
+    const preview =
+      text.length > 4000 ? text.slice(0, 4000) + "\n...[truncated]" : text;
     res.json({ documentId: id, name, chars: text.length, preview });
   } catch (err) {
     console.error("Upload error:", err);
@@ -100,7 +101,8 @@ app.post("/api/upload", upload.single("file"), async (req, res) => {
 
 app.post("/api/ask", async (req, res) => {
   try {
-    const { documentId, question, documentText, history, language } = req.body || {};
+    const { documentId, question, documentText, history, language } =
+      req.body || {};
     if (!question || typeof question !== "string" || !question.trim()) {
       return res.status(400).json({ error: "Question is required." });
     }
@@ -135,7 +137,7 @@ app.post("/api/ask", async (req, res) => {
             (m) =>
               m &&
               (m.role === "user" || m.role === "assistant") &&
-              typeof m.content === "string"
+              typeof m.content === "string",
           )
           .slice(-6)
           .map((m) => ({ role: m.role, content: m.content }))
@@ -153,6 +155,7 @@ Rules:
 - Be specific and cite relevant parts of the document (quote short phrases when helpful).
 - When asked for summaries, action items, roles/responsibilities, deadlines, or key points, format the answer clearly with headings/bullets.
 - Do not invent facts that are not supported by the document.
+- give me the response as a plain text dont 
 ${languageLine}`;
 
     const documentPrompt = `Document name: ${docName}
@@ -175,7 +178,8 @@ Answer:`;
       ],
       temperature: 0.2,
     });
-    const answer = completion.choices?.[0]?.message?.content || "No answer generated.";
+    const answer =
+      completion.choices?.[0]?.message?.content || "No answer generated.";
     res.json({ answer });
   } catch (err) {
     console.error("Ask error:", err);
@@ -192,7 +196,8 @@ Answer:`;
 // Multer/file errors -> clean JSON
 app.use((err, _req, res, _next) => {
   if (err) {
-    const status = err.message && err.message.includes("Only PDF and TXT") ? 400 : 400;
+    const status =
+      err.message && err.message.includes("Only PDF and TXT") ? 400 : 400;
     return res.status(status).json({ error: err.message || "Request error." });
   }
 });

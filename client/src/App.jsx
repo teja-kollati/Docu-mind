@@ -1,5 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
+import { marked } from "marked";
+import DOMPurify from "dompurify";
 import "./App.css";
 
 const API_BASE = "http://localhost:5000"
@@ -7,6 +9,17 @@ const API_BASE = "http://localhost:5000"
 const api = axios.create({
   baseURL: API_BASE,
 });
+
+// Configure markdown renderer for safe, readable chat answers.
+marked.setOptions({
+  gfm: true,
+  breaks: true,
+});
+
+function renderMarkdown(text) {
+  const raw = marked.parse(text || "", { async: false });
+  return DOMPurify.sanitize(raw);
+}
 
 const SUGGESTIONS = [
   "Summarize this document in 5 bullet points.",
@@ -545,7 +558,14 @@ export default function App() {
                       <span className="msg-role">{m.role === "user" ? "You" : "DocuMind"}</span>
                       <span className="msg-time">{formatTime(m.at)}</span>
                     </div>
-                    <div className="msg-content">{m.content}</div>
+                    {m.role === "assistant" && !m.isError ? (
+                      <div
+                        className="msg-content msg-content-markdown"
+                        dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }}
+                      />
+                    ) : (
+                      <div className="msg-content">{m.content}</div>
+                    )}
                     {m.role === "assistant" && !m.isError && (
                       <div className="msg-actions">
                         <button
